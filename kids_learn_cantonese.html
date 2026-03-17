@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小熊老師教室 🐻</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans TC', sans-serif;
+    background: #FFF8F4;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  #app {
+    background: white;
+    border-radius: 24px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.10);
+    width: 100%;
+    max-width: 540px;
+    overflow: hidden;
+  }
+
+  .top-bar {
+    background: #D85A30;
+    padding: 0.75rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .top-bar .bear-icon { font-size: 22px; }
+  .top-bar .title-text {
+    font-size: 16px;
+    font-weight: 900;
+    color: white;
+    flex: 1;
+  }
+
+  .progress-bar {
+    display: flex;
+    gap: 6px;
+    padding: 0;
+  }
+  .pip {
+    height: 5px;
+    border-radius: 3px;
+    width: 28px;
+    background: rgba(255,255,255,0.35);
+    transition: background 0.4s;
+  }
+  .pip.active { background: white; }
+  .pip.done { background: rgba(255,255,255,0.7); }
+
+  .scene-body {
+    padding: 1.5rem 1.25rem 1.25rem;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    animation: fadeIn 0.45s ease;
+  }
+  .scene-body.visible { display: flex; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .scene-tag {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #993C1D;
+    background: #FAECE7;
+    border-radius: 20px;
+    padding: 3px 12px;
+    margin-bottom: 0.6rem;
+  }
+
+  .scene-heading {
+    font-size: 24px;
+    font-weight: 900;
+    color: #2C2C2A;
+    margin-bottom: 1rem;
+    text-align: center;
+  }
+
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+    margin-bottom: 1rem;
+  }
+
+  .item-card {
+    border-radius: 16px;
+    border: 1.5px solid #FAC775;
+    background: #FAEEDA;
+    padding: 1rem 0.5rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .item-card .emoji-art {
+    font-size: 56px;
+    line-height: 1;
+    display: block;
+  }
+
+  .item-card .item-name {
+    font-size: 20px;
+    font-weight: 900;
+    color: #412402;
+    text-align: center;
+  }
+
+  .vs-badge {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #D85A30;
+    color: white;
+    font-size: 12px;
+    font-weight: 900;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .compare-grid-wrapper {
+    position: relative;
+    width: 100%;
+    margin-bottom: 1rem;
+  }
+
+  .facts-box {
+    width: 100%;
+    border-radius: 14px;
+    border: 1px solid #E8E6DF;
+    background: #F9F8F4;
+    overflow: hidden;
+    margin-bottom: 1rem;
+  }
+
+  .fact-row {
+    display: grid;
+    grid-template-columns: 28px 52px 1fr;
+    gap: 8px;
+    align-items: start;
+    padding: 8px 12px;
+    border-bottom: 1px solid #EEECEA;
+  }
+  .fact-row:last-child { border-bottom: none; }
+
+  .fact-icon { font-size: 16px; line-height: 1.5; }
+  .fact-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #888780;
+    padding-top: 2px;
+    line-height: 1.5;
+  }
+  .fact-text { font-size: 13px; color: #2C2C2A; line-height: 1.6; }
+  .fact-text strong { color: #D85A30; font-weight: 700; }
+
+  .speech-bubble {
+    width: 100%;
+    background: #FAECE7;
+    border: 1px solid #F0997B;
+    border-radius: 14px;
+    padding: 0.75rem 1rem;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+  }
+  .speech-bubble .bear { font-size: 26px; flex-shrink: 0; }
+  .speech-bubble .speech-text {
+    font-size: 13.5px;
+    color: #712B13;
+    line-height: 1.65;
+    font-weight: 500;
+  }
+
+  .nav-row {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .btn {
+    flex: 1;
+    padding: 11px 0;
+    border-radius: 10px;
+    border: 1.5px solid #D3D1C7;
+    background: white;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: #2C2C2A;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .btn:hover { background: #F9F8F4; }
+  .btn:active { transform: scale(0.97); }
+  .btn.primary {
+    background: #D85A30;
+    color: white;
+    border-color: #D85A30;
+  }
+  .btn.primary:hover { background: #993C1D; border-color: #993C1D; }
+  .btn:disabled { opacity: 0.3; cursor: default; }
+
+  /* Intro */
+  .intro-emoji { font-size: 72px; line-height: 1; margin-bottom: 1rem; }
+  .intro-sub {
+    font-size: 15px;
+    color: #5F5E5A;
+    text-align: center;
+    line-height: 1.7;
+    margin-bottom: 1.25rem;
+    max-width: 320px;
+  }
+
+  /* Done */
+  .done-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    text-align: center;
+    padding: 1rem 0 0.5rem;
+  }
+  .done-wrap .star { font-size: 64px; }
+  .done-wrap h2 { font-size: 24px; font-weight: 900; color: #2C2C2A; }
+  .done-wrap p { font-size: 14px; color: #5F5E5A; line-height: 1.75; max-width: 340px; }
+  .trophy-row { display: flex; gap: 8px; justify-content: center; font-size: 28px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top-bar">
+    <span class="bear-icon">🐻</span>
+    <span class="title-text">小熊老師教室</span>
+    <div class="progress-bar" id="progress"></div>
+  </div>
+  <div id="scenes-container"></div>
+</div>
+
+<script>
+const scenes = [
+  {
+    id: 'intro',
+    type: 'intro'
+  },
+  {
+    id: 'orange-apple',
+    type: 'compare',
+    tag: '第一課',
+    heading: '橙 和 蘋果',
+    left:  { emoji: '🍊', name: '橙' },
+    right: { emoji: '🍎', name: '蘋果' },
+    facts: [
+      { icon: '🎨', label: '顏色', text: '<strong>橙：</strong>橙黃色　<strong>蘋果：</strong>紅色或綠色' },
+      { icon: '🫧', label: '皮',   text: '<strong>橙：</strong>厚皮，要剝開先食到　<strong>蘋果：</strong>薄皮，可以直接食' },
+      { icon: '😋', label: '味道', text: '<strong>橙：</strong>酸酸甜甜　<strong>蘋果：</strong>香甜爽脆' },
+      { icon: '💧', label: '汁液', text: '<strong>橙：</strong>汁水多多，容易甩汁　<strong>蘋果：</strong>咬下去先有汁' },
+    ],
+    speech: '橙要用手剝皮先食到🍊，蘋果可以直接咬一口就食！兩樣都係水果，但係唔同品種呀！'
+  },
+  {
+    id: 'market',
+    type: 'compare',
+    tag: '第二課',
+    heading: '超市 和 街市',
+    left:  { emoji: '🏪', name: '超市' },
+    right: { emoji: '🧺', name: '街市' },
+    facts: [
+      { icon: '🏠', label: '地方', text: '<strong>超市：</strong>大型室內商店，冷氣開開　<strong>街市：</strong>戶外或大棚，好多人' },
+      { icon: '🥩', label: '食材', text: '<strong>超市：</strong>包裝好、整齊擺放　<strong>街市：</strong>新鮮、剛送到' },
+      { icon: '💬', label: '買嘢', text: '<strong>超市：</strong>自己拿，用機器付款　<strong>街市：</strong>同阿姐阿伯講，即秤即買' },
+      { icon: '🕐', label: '時間', text: '<strong>超市：</strong>全日都開　<strong>街市：</strong>一早要去，下晝收檔' },
+    ],
+    speech: '超市好似一個大大的室內商店，乾乾淨淨好整齊；街市就好熱鬧，充滿聲音同氣味，好多新鮮嘢！'
+  },
+  {
+    id: 'clock',
+    type: 'compare',
+    tag: '第三課',
+    heading: '手錶 和 時鐘',
+    left:  { emoji: '⌚', name: '手錶' },
+    right: { emoji: '🕐', name: '時鐘' },
+    facts: [
+      { icon: '📍', label: '位置', text: '<strong>手錶：</strong>戴在手腕上　<strong>時鐘：</strong>掛牆上或放桌面' },
+      { icon: '📏', label: '大小', text: '<strong>手錶：</strong>細細個，輕輕地　<strong>時鐘：</strong>大大個，比較重' },
+      { icon: '🚶', label: '攜帶', text: '<strong>手錶：</strong>跟著你去邊就去邊　<strong>時鐘：</strong>放喺一個地方唔動' },
+      { icon: '🔋', label: '能源', text: '<strong>手錶：</strong>用細粒電池　<strong>時鐘：</strong>用大電池或插電' },
+    ],
+    speech: '手錶係一個細小的時鐘，套在手腕上就可以隨時睇時間！時鐘比較大，放係家裡或學校就夠啦。'
+  },
+  {
+    id: 'done',
+    type: 'done'
+  }
+];
+
+let current = 0;
+
+function renderProgress() {
+  const pb = document.getElementById('progress');
+  const total = 3;
+  pb.innerHTML = '';
+  for (let i = 0; i < total; i++) {
+    const pip = document.createElement('div');
+    pip.className = 'pip';
+    const sceneIdx = i + 1;
+    if (sceneIdx < current) pip.classList.add('done');
+    else if (sceneIdx === current) pip.classList.add('active');
+    pb.appendChild(pip);
+  }
+}
+
+function renderScene(idx) {
+  const container = document.getElementById('scenes-container');
+  container.innerHTML = '';
+  const s = scenes[idx];
+
+  const div = document.createElement('div');
+  div.className = 'scene-body visible';
+
+  if (s.type === 'intro') {
+    div.innerHTML = `
+      <div class="intro-emoji">🐻</div>
+      <div class="scene-heading">今天我們來學！</div>
+      <p class="intro-sub">小熊老師帶你認識三對不一樣的東西，一起去發現新事物啦！</p>
+      <div class="speech-bubble">
+        <span class="bear">🐻</span>
+        <span class="speech-text">小朋友，準備好了嗎？我哋會學識六樣嘢，仲要知道佢哋有咩分別！加油！💪</span>
+      </div>
+      <div class="nav-row">
+        <button class="btn primary" onclick="goNext()">開始！▶</button>
+      </div>
+    `;
+  } else if (s.type === 'compare') {
+    const factsHTML = s.facts.map(f => `
+      <div class="fact-row">
+        <span class="fact-icon">${f.icon}</span>
+        <span class="fact-label">${f.label}</span>
+        <span class="fact-text">${f.text}</span>
+      </div>
+    `).join('');
+
+    div.innerHTML = `
+      <div class="scene-tag">${s.tag}</div>
+      <div class="scene-heading">${s.heading}</div>
+      <div class="compare-grid">
+        <div class="item-card">
+          <span class="emoji-art">${s.left.emoji}</span>
+          <span class="item-name">${s.left.name}</span>
+        </div>
+        <div class="item-card">
+          <span class="emoji-art">${s.right.emoji}</span>
+          <span class="item-name">${s.right.name}</span>
+        </div>
+      </div>
+      <div class="facts-box">${factsHTML}</div>
+      <div class="speech-bubble">
+        <span class="bear">🐻</span>
+        <span class="speech-text">${s.speech}</span>
+      </div>
+      <div class="nav-row">
+        <button class="btn" onclick="goPrev()">← 返回</button>
+        <button class="btn primary" onclick="goNext()">下一課 →</button>
+      </div>
+    `;
+  } else if (s.type === 'done') {
+    div.innerHTML = `
+      <div class="done-wrap">
+        <span class="star">⭐</span>
+        <div class="trophy-row">🏆🎊🎉</div>
+        <h2>你學識了！</h2>
+        <p>
+          🍊 橙要剝皮，蘋果可以直接咬<br>
+          🏪 超市整齊安靜，街市熱鬧新鮮<br>
+          ⌚ 手錶跟著你，時鐘留在家裡<br><br>
+          你真係好叻呀，繼續加油！💪
+        </p>
+        <div class="nav-row" style="margin-top:0.5rem;">
+          <button class="btn" onclick="goPrev()">← 返回</button>
+          <button class="btn primary" onclick="restart()">🔄 再睇一次</button>
+        </div>
+      </div>
+    `;
+  }
+
+  container.appendChild(div);
+  renderProgress();
+}
+
+function goNext() {
+  if (current < scenes.length - 1) { current++; renderScene(current); }
+}
+function goPrev() {
+  if (current > 0) { current--; renderScene(current); }
+}
+function restart() {
+  current = 0;
+  renderScene(0);
+}
+
+renderScene(0);
+</script>
+</body>
+</html>
